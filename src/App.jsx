@@ -1,10 +1,10 @@
-
 import React, { useState } from 'react';
 import { Input, Button, Card, Typography, message, Spin } from 'antd';
 import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
 import 'antd/dist/reset.css';
 
-const { Title, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 function App() {
 
@@ -20,75 +20,112 @@ function App() {
     }
 
     try {
-
       setLoading(true);
+      setSummary('');
 
       const response = await axios.post(
         'http://localhost:8080/api/summarize',
-        {
-          youtubeUrl: youtubeUrl
-        }
+        { youtubeUrl }
       );
 
       setSummary(response.data.summary);
 
     } catch (error) {
-
-      console.error(error);
-      message.error('Backend not connected yet');
-
+      message.error('Backend not connected');
     } finally {
-
       setLoading(false);
-
     }
   };
 
   return (
     <div
       style={{
-        maxWidth: '900px',
-        margin: 'auto',
-        padding: '40px'
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #0f172a, #1e293b)',
+        padding: '40px',
+        color: 'white'
       }}
     >
 
-      <Title>
-        AI YouTube Lecture Summarizer
-      </Title>
+      {/* HEADER */}
+      <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+        <Title style={{ color: 'white', marginBottom: 0 }}>
+          🎥 AI YouTube Summarizer
+        </Title>
+        <Text style={{ color: '#94a3b8' }}>
+          Turn any lecture into smart notes instantly
+        </Text>
+      </div>
 
-      <Input
-        size="large"
-        placeholder="Paste YouTube Lecture URL"
-        value={youtubeUrl}
-        onChange={(e) => setYoutubeUrl(e.target.value)}
-      />
-
-      <Button
-        type="primary"
-        size="large"
-        style={{ marginTop: '20px' }}
-        onClick={generateSummary}
+      {/* INPUT CARD */}
+      <Card
+        style={{
+          maxWidth: '800px',
+          margin: 'auto',
+          borderRadius: '15px',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+        }}
       >
-        Generate Summary
-      </Button>
 
+        <Input
+          size="large"
+          placeholder="Paste YouTube video URL..."
+          value={youtubeUrl}
+          onChange={(e) => setYoutubeUrl(e.target.value)}
+        />
+
+        <Button
+          type="primary"
+          size="large"
+          block
+          style={{
+            marginTop: '15px',
+            background: '#6366f1'
+          }}
+          onClick={generateSummary}
+        >
+          🚀 Generate Summary
+        </Button>
+
+      </Card>
+
+      {/* LOADING */}
       {loading && (
-        <div style={{ marginTop: '30px' }}>
+        <div style={{ textAlign: 'center', marginTop: '30px' }}>
           <Spin size="large" />
+          <div style={{ color: '#94a3b8', marginTop: '10px' }}>
+            Generating AI summary...
+          </div>
         </div>
       )}
 
+      {/* OUTPUT */}
       {summary && (
-        <Card style={{ marginTop: '30px' }}>
+        <Card
+          style={{
+            maxWidth: '800px',
+            margin: '30px auto',
+            borderRadius: '15px',
+            background: '#ffffff',
+            color: '#000',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
+          }}
+        >
 
           <Title level={3}>
-            Lecture Summary
+            📄 Lecture Summary
           </Title>
 
-          <Paragraph>
-            {summary}
-          </Paragraph>
+          <div
+            style={{
+              fontSize: '15px',
+              lineHeight: '1.8'
+            }}
+          >
+            <ReactMarkdown>
+              {summary}
+            </ReactMarkdown>
+          </div>
 
         </Card>
       )}
